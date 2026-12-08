@@ -108,3 +108,47 @@ p {
   display: block;
   margin-bottom: 0.5rem;
 }
+
+
+/* Footer & Lab Logos */
+footer {
+  background: #f9fafb;
+  border-top: 1px solid #e5e7eb;
+  padding: 3rem 1.5rem;
+  margin-top: 2rem;
+  text-align: center;
+}
+
+.footer-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.footer-title {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6b7280;
+  margin-bottom: 1.5rem;
+}
+
+.logo-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2.5rem;
+}
+
+.logo-row img {
+  height: 60px;
+  width: auto;
+  max-width: 200px;
+  object-fit: contain;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.logo-row a:hover img {
+  opacity: 0.85;
+  transform: translateY(-2px);
+}
