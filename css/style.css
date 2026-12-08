@@ -1,3 +1,7 @@
+/* ==========================================================================
+   Global Reset & Base Styles
+   ========================================================================== */
+
 /* Universal selector: resets default browser margins/padding and ensures 
    padding/borders are included inside element width/height calculations */
 * {
@@ -17,6 +21,10 @@ body {
   color: #1f2937;
   line-height: 1.6;
 }
+
+/* ==========================================================================
+   Navigation Bar
+   ========================================================================== */
 
 /* Sticky dark header centered horizontally at the top of the viewport */
 header {
@@ -60,6 +68,10 @@ nav a:hover {
   color: #ffffff;
 }
 
+/* ==========================================================================
+   Page Sections & Typography
+   ========================================================================== */
+
 /* Centers each content section, caps width at 800px, and adds a bottom divider */
 section {
   max-width: 800px;
@@ -95,6 +107,10 @@ p {
   margin-bottom: 1rem;
 }
 
+/* ==========================================================================
+   Cards & Grid Layout (Team & News)
+   ========================================================================== */
+
 /* Responsive multi-column grid that automatically wraps cards on smaller screens */
 .grid {
   display: grid;
@@ -125,6 +141,10 @@ p {
   margin-bottom: 0.5rem;
 }
 
+/* ==========================================================================
+   Footer & Lab Logos
+   ========================================================================== */
+
 /* Full-width footer with a soft light-blue background and top border */
 footer {
   background: #e0f2fe;        /* Soft light blue */
@@ -149,10 +169,28 @@ footer {
   margin-bottom: 1.5rem;
 }
 
-/* Horizontal flex container keeping all logos aligned on a single line */
+/* Horizontal flex container spreading all logos evenly across the row */
 .logo-row {
   display: flex;
-  justify-content: center;
+  justify-content: space-between; /* Use space-around if you want margin on the outer edges */
   align-items: center;
-  flex-wrap: nowrap;    /* Forces all logos to stay in a single horizontal row */
-  gap: 2rem;            /* Space between logos (reduce to 1.25rem if you have 5+ logos) */
+  width: 100%;                    /* Ensures the row spans the full 1100px footer width */
+  flex-wrap: nowrap;
+  gap: 1.5rem;                    /* Minimum gap fallback if the screen gets narrow */
+  overflow-x: auto;
+}
+
+/* Uniform bounding box for each logo while preserving aspect ratios */
+.logo-row img {
+  width: 110px;
+  height: 60px;
+  flex-shrink: 0;       /* Prevents logos from squishing when the screen gets narrower */
+  object-fit: contain;  /* Scales logo inside the 110x60 box without cropping or stretching */
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+/* Subtle lift and fade effect when hovering over a clickable logo */
+.logo-row a:hover img {
+  opacity: 0.85;
+  transform: translateY(-2px);
+}
