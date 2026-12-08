@@ -1,20 +1,24 @@
+/* Universal selector: resets default browser margins/padding and ensures 
+   padding/borders are included inside element width/height calculations */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+/* Enables smooth scrolling when clicking anchor links (e.g., #about, #team) */
 html {
   scroll-behavior: smooth;
 }
 
+/* Sets default font family, dark gray text color, and comfortable line spacing */
 body {
   font-family: system-ui, -apple-system, sans-serif;
   color: #1f2937;
   line-height: 1.6;
 }
 
-/* Navigation Bar */
+/* Sticky dark header centered horizontally at the top of the viewport */
 header {
   position: sticky;
   top: 0;
@@ -23,10 +27,11 @@ header {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 3rem;
-  z-index: 100;
+  gap: 3rem;          /* Space between the ABSORPX logo and the nav links */
+  z-index: 100;       /* Keeps header above all other page content when scrolling */
 }
 
+/* Brand / Project title styling in the header */
 .logo {
   color: #ffffff;
   font-weight: 700;
@@ -35,12 +40,14 @@ header {
   letter-spacing: 0.05em;
 }
 
+/* Horizontal list layout for navigation menu items */
 nav ul {
   list-style: none;
   display: flex;
   gap: 1.5rem;
 }
 
+/* Navigation link color and smooth hover color transition */
 nav a {
   color: #d1d5db;
   text-decoration: none;
@@ -48,11 +55,12 @@ nav a {
   transition: color 0.2s;
 }
 
+/* Brightens navigation link to pure white on mouse hover */
 nav a:hover {
   color: #ffffff;
 }
 
-/* Page Sections */
+/* Centers each content section, caps width at 800px, and adds a bottom divider */
 section {
   max-width: 800px;
   margin: 0 auto;
@@ -60,29 +68,34 @@ section {
   border-bottom: 1px solid #e5e7eb;
 }
 
+/* Removes the bottom divider line from the final section before the footer */
 section:last-of-type {
   border-bottom: none;
 }
 
+/* Shared heading color and bottom spacing */
 h1, h2 {
   color: #111827;
   margin-bottom: 1rem;
 }
 
+/* Main hero title size */
 h1 {
   font-size: 2.25rem;
 }
 
+/* Section heading size */
 h2 {
   font-size: 1.75rem;
 }
 
+/* Paragraph text color and spacing */
 p {
   color: #4b5563;
   margin-bottom: 1rem;
 }
 
-/* Simple Grid for Team & News */
+/* Responsive multi-column grid that automatically wraps cards on smaller screens */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -90,6 +103,7 @@ p {
   margin-top: 1.5rem;
 }
 
+/* Individual card container with light background and subtle border */
 .card {
   background: #f9fafb;
   border: 1px solid #e5e7eb;
@@ -97,20 +111,21 @@ p {
   padding: 1.25rem;
 }
 
+/* Card title (e.g., team member name or news headline) */
 .card h3 {
   font-size: 1.1rem;
   margin-bottom: 0.35rem;
   color: #111827;
 }
 
+/* Subtitle metadata inside cards (e.g., job title or publication date) */
 .card small {
   color: #6b7280;
   display: block;
   margin-bottom: 0.5rem;
 }
 
-
-/* Footer & Lab Logos */
+/* Full-width footer with a soft light-blue background and top border */
 footer {
   background: #e0f2fe;        /* Soft light blue */
   border-top: 1px solid #bae6fd;
@@ -119,11 +134,13 @@ footer {
   text-align: center;
 }
 
+/* Inner footer container widened to 1100px so all logos fit on one row */
 .footer-content {
-  max-width: 800px;
+  max-width: 1100px;
   margin: 0 auto;
 }
 
+/* Uppercase label displayed above the partner/lab logos */
 .footer-title {
   font-size: 0.9rem;
   text-transform: uppercase;
@@ -132,22 +149,10 @@ footer {
   margin-bottom: 1.5rem;
 }
 
+/* Horizontal flex container keeping all logos aligned on a single line */
 .logo-row {
   display: flex;
   justify-content: center;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 2.5rem;
-}
-
-.logo-row img {
-  width: 120px;         
-  height: 45px;        
-  object-fit: contain; 
-  transition: opacity 0.2s, transform 0.2s;
-}
-
-.logo-row a:hover img {
-  opacity: 0.85;
-  transform: translateY(-2px);
-}
+  flex-wrap: nowrap;    /* Forces all logos to stay in a single horizontal row */
+  gap: 2rem;            /* Space between logos (reduce to 1.25rem if you have 5+ logos) */
