@@ -169,6 +169,15 @@ footer {
   margin-bottom: 1.5rem;
 }
 
+/* Uppercase label displayed above the partner/lab logos */
+.footer-info {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.5rem;
+}
+
+
 /* Horizontal flex container spreading all logos evenly across the row */
 .logo-row {
   display: flex;
