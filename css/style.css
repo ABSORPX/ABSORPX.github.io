@@ -182,10 +182,11 @@ footer {
 
 /* Uniform bounding box for each logo while preserving aspect ratios */
 .logo-row img {
-  width: 110px;
-  height: 60px;
-  flex-shrink: 0;       /* Prevents logos from squishing when the screen gets narrower */
-  object-fit: contain;  /* Scales logo inside the 110x60 box without cropping or stretching */
+  height: 45px;         /* All logos share the same visual height */
+  width: auto;          /* Wide logos like UBO can expand horizontally instead of shrinking */
+  max-width: 180px;     /* Prevents ultra-wide banners from taking over the row */
+  flex-shrink: 0;
+  object-fit: contain;
   transition: opacity 0.2s, transform 0.2s;
 }
 
