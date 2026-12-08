@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABSORPX — Absorb. Synthesize. Execute.</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            950: '#040711',
+                            900: '#090e1c',
+                            850: '#0f1629',
+                            800: '#162038',
+                        },
+                        cyan: {
+                            400: '#22d3ee',
+                            500: '#06b6d4',
+                        },
+                        violet: {
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+    <!-- Ambient Background Glows -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-[128px]"></div>
+        <div class="absolute top-1/3 -right-40 w-[30rem] h-[30rem] bg-violet-600/10 rounded-full blur-[140px]"></div>
+        <div class="absolute bottom-0 left-1/4 w-96 h-96 bg-cyan-500/5 rounded-full blur-[120px]"></div>
+    </div>
+
+    <!-- Custom Toast / Message Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- Responsive Navigation Bar -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-slate-950/75 border-b border-slate-800/80 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-violet-600 p-[1px] shadow-lg shadow-cyan-500/20 group-hover:shadow-cyan-500/40 transition-all">
+                        <div class="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center">
+                            <svg class="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <circle cx="12" cy="12" r="3" class="fill-cyan-400/20"/>
+                                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="text-xl font-extrabold tracking-wider text-white">
+                        ABSORP<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-violet-500">X</span>
+                    </span>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
+                    <a href="#features" class="hover:text-cyan-400 transition-colors">Architecture</a>
+                    <a href="#demo" class="hover:text-cyan-400 transition-colors">Live Sandbox</a>
+                    <a href="#integrations" class="hover:text-cyan-400 transition-colors">Connectors</a>
+                    <a href="#pricing" class="hover:text-cyan-400 transition-colors">Pricing</a>
+                </nav>
+
+                <!-- Desktop CTA Buttons -->
+                <div class="hidden md:flex items-center gap-3">
+                    <button onclick="showToast('API Documentation portal is ready in sandbox mode.', 'info')" class="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white transition-colors rounded-lg">
+                        Docs
+                    </button>
+                    <a href="#demo" class="px-4 py-2.5 text-sm font-semibold text-slate-950 bg-gradient-to-r from-cyan-400 to-cyan-300 hover:from-cyan-300 hover:to-white rounded-xl shadow-md shadow-cyan-500/20 transition-all active:scale-95">
+                        Initialize Engine
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Toggle -->
+                <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800/80 bg-slate-900/95 backdrop-blur-xl px-4 pt-3 pb-6 space-y-2">
+            <a href="#features" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-base font-medium text-slate-300 hover:text-cyan-400 hover:bg-slate-800/50">Architecture</a>
+            <a href="#demo" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-base font-medium text-slate-300 hover:text-cyan-400 hover:bg-slate-800/50">Live Sandbox</a>
+            <a href="#integrations" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-base font-medium text-slate-300 hover:text-cyan-400 hover:bg-slate-800/50">Connectors</a>
+            <a href="#pricing" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-base font-medium text-slate-300 hover:text-cyan-400 hover:bg-slate-800/50">Pricing</a>
+            <div class="pt-3 border-t border-slate-800 flex flex-col gap-2">
+                <a href="#demo" class="mobile-nav-link w-full text-center px-4 py-3 text-sm font-semibold text-slate-950 bg-cyan-400 rounded-xl">
+                    Initialize Engine
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+
+        <!-- HERO SECTION WITH INTERACTIVE DATA-ABSORPTION CANVAS -->
+        <section class="relative pt-10 pb-20 lg:pt-16 lg:pb-28 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                    
+                    <!-- Hero Copy -->
+                    <div class="lg:col-span-6 space-y-7 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-cyan-500/30 text-xs font-mono text-cyan-400 shadow-inner">
+                            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                            <span>NEURAL INGESTION ENGINE v4.2 LIVE</span>
+                        </div>
+
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12]">
+                            Absorb Chaos. <br>
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-violet-500">
+                                Synthesize Truth.
+                            </span><br>
+                            Execute Fast.
+                        </h1>
+
+                        <p class="text-base sm:text-lg text-slate-400 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                            ABSORPX ingests unstructured streams—documents, APIs, telemetry, and raw web data—and collapses them into deterministic knowledge graphs and autonomous agent workflows in milliseconds.
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                            <a href="#demo" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 transition-all flex items-center justify-center gap-2 active:scale-95">
+                                <span>Launch Synthesis Demo</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </a>
+                            <button id="pulse-singularity-btn" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700/80 font-medium text-sm sm:text-base transition-all flex items-center justify-center gap-2 active:scale-95">
+                                <i data-lucide="zap" class="w-4 h-4 text-violet-400"></i>
+                                <span>Trigger Mass Ingestion</span>
+                            </button>
+                        </div>
+
+                        <!-- Live Telemetry Strip -->
+                        <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-800/80 max-w-lg mx-auto lg:mx-0">
+                            <div>
+                                <div class="text-xl sm:text-2xl font-bold font-mono text-white">1.4M<span class="text-cyan-400 text-sm">/s</span></div>
+                                <div class="text-xs text-slate-500 uppercase tracking-wider mt-0.5">Tokens Absorbed</div>
+                            </div>
+                            <div>
+                                <div class="text-xl sm:text-2xl font-bold font-mono text-white">12<span class="text-violet-400 text-sm">ms</span></div>
+                                <div class="text-xs text-slate-500 uppercase tracking-wider mt-0.5">Graph Latency</div>
+                            </div>
+                            <div>
+                                <div class="text-xl sm:text-2xl font-bold font-mono text-white">99.98<span class="text-cyan-400 text-sm">%</span></div>
+                                <div class="text-xs text-slate-500 uppercase tracking-wider mt-0.5">Schema Fidelity</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive HTML5 Canvas Data-Absorption Simulation -->
+                    <div class="lg:col-span-6">
+                        <div class="relative rounded-2xl bg-slate-900/70 border border-slate-800/90 p-2 shadow-2xl shadow-cyan-950/40 backdrop-blur-md">
+                            <!-- Canvas Header Bar -->
+                            <div class="flex items-center justify-between px-3 py-2 border-b border-slate-800/80 text-xs font-mono text-slate-400">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                                    <span>SINGULARITY_CORE // INTERACTIVE FIELD</span>
+                                </div>
+                                <span id="canvas-particle-count" class="text-cyan-400">NODES: 64</span>
+                            </div>
+
+                            <!-- Canvas Wrapper -->
+                            <div id="hero-canvas-container" class="relative w-full h-[340px] sm:h-[420px] rounded-xl overflow-hidden bg-slate-950 cursor-crosshair select-none">
+                                <canvas id="absorption-canvas" class="block w-full h-full"></canvas>
+                                
+                                <!-- Subtle Overlay Instructions -->
+                                <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                                    <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800 text-[11px] font-mono text-slate-400 backdrop-blur-sm">
+                                        Hover / Touch to bend gravity • Click to inject data burst
+                                    </span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-violet-950/60 border border-violet-500/30 text-[11px] font-mono text-violet-300 backdrop-blur-sm">
+                                        ENTROPY → STRUCTURE
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- CORE ARCHITECTURE / FEATURES GRID -->
+        <section id="features" class="py-20 border-t border-slate-800/60 bg-slate-900/20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
+                    <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Three-Stage Pipeline</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                        Engineered for High-Velocity Knowledge Synthesis
+                    </h2>
+                    <p class="text-slate-400 text-sm sm:text-base">
+                        Replace brittle ETL scripts and hallucination-prone RAG pipelines with a unified semantic substrate.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Feature 1 -->
+                    <div class="group p-6 sm:p-7 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-cyan-500/50 transition-all duration-300 hover:-translate-y-1">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-5 group-hover:scale-110 transition-transform">
+                            <i data-lucide="magnet" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Omnivorous Ingestion</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Stream PDFs, SQL dumps, Slack threads, webhooks, and raw HTML simultaneously. Zero manual schema mapping required at ingest time.
+                        </p>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div class="group p-6 sm:p-7 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-violet-500/50 transition-all duration-300 hover:-translate-y-1">
+                        <div class="w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mb-5 group-hover:scale-110 transition-transform">
+                            <i data-lucide="network" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Hyper-Graph Synthesis</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Automatically resolves entities, temporal conflicts, and causal relationships into a self-healing, multi-dimensional vector & graph index.
+                        </p>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="group p-6 sm:p-7 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-cyan-500/50 transition-all duration-300 hover:-translate-y-1">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-5 group-hover:scale-110 transition-transform">
+                            <i data-lucide="cpu" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Deterministic Execution</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Trigger downstream webhooks, autonomous agents, and typed JSON payloads the instant new knowledge satisfies your semantic rules.
+                        </p>
+                    </div>
+
+                    <!-- Feature 4 -->
+                    <div class="group p-6 sm:p-7 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-violet-500/50 transition-all duration-300 hover:-translate-y-1">
+                        <div class="w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mb-5 group-hover:scale-110 transition-transform">
+                            <i data-lucide="shield-check" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Cryptographic Provenance</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Every synthesized node retains a verifiable hash pointer back to its exact source byte offset, eliminating AI audit blind spots.
+                        </p>
+                    </div>
+
+                    <!-- Feature 5 -->
+                    <div class="group p-6 sm:p-7 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-cyan-500/50 transition-all duration-300 hover:-translate-y-1">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-5 group-hover:scale-110 transition-transform">
+                            <i data-lucide="sparkles" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Entropy Compression</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Deduplicates redundant noise across million-document corpora, cutting LLM context token consumption by up to 84%.
+                        </p>
+                    </div>
+
+                    <!-- Feature 6 -->
+                    <div class="group p-6 sm:p-7 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-violet-500/50 transition-all duration-300 hover:-translate-y-1">
+                        <div class="w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mb-5 group-hover:scale-110 transition-transform">
+                            <i data-lucide="terminal" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Edge-Ready SDKs</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Deploy via TypeScript, Python, or Rust in three lines of code, or run air-gapped inside your VPC with zero external egress.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LIVE INTERACTIVE DEMO WIDGET -->
+        <section id="demo" class="py-20 lg:py-28 border-t border-slate-800/60 relative">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-widest text-violet-400">Interactive Sandbox</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight mt-2">
+                            Live Synthesis Playground
+                        </h2>
+                    </div>
+                    <p class="text-slate-400 text-sm max-w-md">
+                        Paste raw unstructured notes, logs, or URLs below—or load a preset—and watch ABSORPX extract structured entities, signals, and executable JSON nodes.
+                    </p>
+                </div>
+
+                <!-- Main Demo Console -->
+                <div class="rounded-3xl bg-slate-900/80 border border-slate-800 shadow-2xl overflow-hidden backdrop-blur-xl">
+                    <!-- Console Top Bar & Presets -->
+                    <div class="px-4 sm:px-6 py-4 bg-slate-950/80 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                            <span class="ml-2 text-xs font-mono text-slate-400">absorpx-cli // synthesize --stream</span>
+                        </div>
+
+                        <!-- Sample Data Presets -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs text-slate-500 font-mono mr-1">Load Preset:</span>
+                            <button type="button" onclick="loadPreset('market')" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs font-medium text-cyan-300 border border-slate-700 transition-colors">
+                                Market Intel
+                            </button>
+                            <button type="button" onclick="loadPreset('incident')" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs font-medium text-violet-300 border border-slate-700 transition-colors">
+                                Incident Logs
+                            </button>
+                            <button type="button" onclick="loadPreset('research')" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs font-medium text-emerald-300 border border-slate-700 transition-colors">
+                                Research Paper
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Split Workspace -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-800">
+                        
+                        <!-- Left Panel: Raw Unstructured Input -->
+                        <div class="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between bg-slate-900/40">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <label for="raw-input" class="text-xs font-mono uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                                        <i data-lucide="file-text" class="w-4 h-4 text-cyan-400"></i>
+                                        <span>Raw Unstructured Stream</span>
+                                    </label>
+                                    <span id="char-counter" class="text-xs font-mono text-slate-500">0 chars</span>
+                                </div>
+                                <textarea id="raw-input" rows="10" placeholder="Paste raw text, URLs, meeting transcripts, or server logs here..." class="w-full rounded-2xl bg-slate-950/90 border border-slate-800 focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/20 text-sm text-slate-200 placeholder-slate-600 p-4 font-mono leading-relaxed resize-none outline-none transition-all"></textarea>
+                            </div>
+
+                            <div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                                <button id="absorb-btn" type="button" onclick="runSynthesis()" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 hover:from-cyan-300 hover:to-violet-400 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2 active:scale-95">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                    <span>Absorb & Synthesize</span>
+                                </button>
+                                <button type="button" onclick="clearDemo()" class="py-3.5 px-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-400 hover:text-white text-sm font-medium border border-slate-700/80 transition-colors">
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Synthesized Output & Knowledge Nodes -->
+                        <div class="lg:col-span-7 p-5 sm:p-6 bg-slate-950/50 flex flex-col justify-between min-h-[420px]">
+                            <div>
+                                <!-- Output Header & View Switcher -->
+                                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Synthesized Output</span>
+                                        <span id="synthesis-status" class="px-2 py-0.5 rounded-md bg-slate-800 text-[11px] font-mono text-slate-400">IDLE</span>
+                                    </div>
+
+                                    <div class="flex items-center gap-2">
+                                        <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
+                                            <button id="tab-visual" type="button" onclick="switchOutputTab('visual')" class="px-3 py-1 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 transition-colors">
+                                                Nodes & Insights
+                                            </button>
+                                            <button id="tab-json" type="button" onclick="switchOutputTab('json')" class="px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-colors">
+                                                JSON Payload
+                                            </button>
+                                        </div>
+                                        <button type="button" onclick="copySynthesizedOutput()" title="Copy Output" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-cyan-400 transition-colors">
+                                            <i data-lucide="copy" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Progress Bar during Absorption -->
+                                <div id="synthesis-progress-wrap" class="hidden mb-4">
+                                    <div class="flex justify-between text-xs font-mono text-cyan-400 mb-1.5">
+                                        <span id="synthesis-step-label">Tokenizing input stream...</span>
+                                        <span id="synthesis-percent">0%</span>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                        <div id="synthesis-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-violet-500 w-0 transition-all duration-150"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Visual Nodes View -->
+                                <div id="output-visual-view" class="space-y-4">
+                                    <!-- Key Executive Synthesis Card -->
+                                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800/90">
+                                        <div class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5 flex items-center gap-1.5">
+                                            <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                                            <span>Core Synthesis</span>
+                                        </div>
+                                        <p id="synthesized-summary" class="text-sm text-slate-200 leading-relaxed">
+                                            Awaiting input stream. Click "Absorb & Synthesize" to distill raw text into structured knowledge nodes.
+                                        </p>
+                                    </div>
+
+                                    <!-- Extracted Entities / Nodes Grid -->
+                                    <div>
+                                        <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">Extracted Knowledge Nodes</div>
+                                        <div id="synthesized-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            <!-- Populated dynamically via JS -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Recommended Autonomous Action -->
+                                    <div class="p-3.5 rounded-2xl bg-violet-950/25 border border-violet-500/30 flex items-start gap-3">
+                                        <i data-lucide="zap" class="w-4 h-4 text-violet-400 shrink-0 mt-0.5"></i>
+                                        <div class="text-xs">
+                                            <span class="font-mono uppercase text-violet-300 font-semibold">Executable Trigger: </span>
+                                            <span id="synthesized-action" class="text-slate-300">Ready to emit webhook event upon synthesis.</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Raw JSON Payload View -->
+                                <div id="output-json-view" class="hidden">
+                                    <pre id="synthesized-json" class="w-full h-[290px] overflow-auto rounded-2xl bg-slate-950 border border-slate-800 p-4 text-xs font-mono text-cyan-300 leading-relaxed"></pre>
+                                </div>
+                            </div>
+
+                            <!-- Footer Metrics inside Console -->
+                            <div class="mt-5 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500">
+                                <span id="metric-compression">COMPRESSION RATIO: --</span>
+                                <span id="metric-confidence">CONFIDENCE SCORE: --</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ECOSYSTEM CONNECTORS / INTEGRATIONS -->
+        <section id="integrations" class="py-16 border-t border-slate-800/60 bg-slate-900/20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <span class="text-xs font-mono uppercase tracking-widest text-slate-400">Zero-Friction Connectors</span>
+                    <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">Ingest From & Execute Into Any Stack</h3>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+                    <div class="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-cyan-500/40 transition-colors">
+                        <i data-lucide="database" class="w-4 h-4 text-cyan-400"></i>
+                        <span class="text-sm font-semibold text-slate-300">PostgreSQL</span>
+                    </div>
+                    <div class="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-violet-500/40 transition-colors">
+                        <i data-lucide="cloud" class="w-4 h-4 text-violet-400"></i>
+                        <span class="text-sm font-semibold text-slate-300">Snowflake</span>
+                    </div>
+                    <div class="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-cyan-500/40 transition-colors">
+                        <i data-lucide="git-branch" class="w-4 h-4 text-cyan-400"></i>
+                        <span class="text-sm font-semibold text-slate-300">GitHub</span>
+                    </div>
+                    <div class="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-violet-500/40 transition-colors">
+                        <i data-lucide="message-square" class="w-4 h-4 text-violet-400"></i>
+                        <span class="text-sm font-semibold text-slate-300">Slack</span>
+                    </div>
+                    <div class="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-cyan-500/40 transition-colors">
+                        <i data-lucide="webhook" class="w-4 h-4 text-cyan-400"></i>
+                        <span class="text-sm font-semibold text-slate-300">REST / GraphQL</span>
+                    </div>
+                    <div class="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-violet-500/40 transition-colors">
+                        <i data-lucide="hard-drive" class="w-4 h-4 text-violet-400"></i>
+                        <span class="text-sm font-semibold text-slate-300">AWS S3</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRICING / DEPLOYMENT TIERS -->
+        <section id="pricing" class="py-20 lg:py-28 border-t border-slate-800/60">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
+                    <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Predictable Scale</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">Compute Tiers for Every Corpus</h2>
+                    <p class="text-slate-400 text-sm sm:text-base">Start free in the cloud sandbox or deploy dedicated synthesis clusters inside your private infrastructure.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+                    
+                    <!-- Tier 1: Developer -->
+                    <div class="rounded-3xl bg-slate-900/60 border border-slate-800 p-7 sm:p-8 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-bold text-white">Developer</h3>
+                                <span class="px-2.5 py-1 rounded-full bg-slate-800 text-xs font-mono text-slate-300">STARTER</span>
+                            </div>
+                            <div class="mt-4 flex items-baseline gap-1">
+                                <span class="text-4xl font-extrabold text-white">$0</span>
+                                <span class="text-sm text-slate-400">/ month</span>
+                            </div>
+                            <p class="text-sm text-slate-400 mt-3">Ideal for prototyping autonomous agents and personal knowledge graphs.</p>
+
+                            <ul class="mt-6 space-y-3 text-sm text-slate-300">
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                                    <span>5M tokens absorbed / month</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                                    <span>3 active ingestion pipelines</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                                    <span>Standard REST & Webhook outputs</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                                    <span>7-day cryptographic provenance</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <button onclick="selectPlan('Developer')" class="mt-8 w-full py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition-all active:scale-95">
+                            Generate Free API Key
+                        </button>
+                    </div>
+
+                    <!-- Tier 2: Scale (Highlighted) -->
+                    <div class="relative rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-cyan-500/70 p-7 sm:p-8 flex flex-col justify-between shadow-2xl shadow-cyan-500/10">
+                        <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 text-slate-950 text-xs font-extrabold tracking-wider uppercase">
+                            Most Deployed
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-bold text-white">Hyper-Scale</h3>
+                                <span class="px-2.5 py-1 rounded-full bg-cyan-500/10 text-xs font-mono text-cyan-400 border border-cyan-500/30">PRODUCTION</span>
+                            </div>
+                            <div class="mt-4 flex items-baseline gap-1">
+                                <span class="text-4xl font-extrabold text-white">$199</span>
+                                <span class="text-sm text-slate-400">/ month</span>
+                            </div>
+                            <p class="text-sm text-slate-400 mt-3">Real-time streaming synthesis for high-throughput SaaS and intelligence teams.</p>
+
+                            <ul class="mt-6 space-y-3 text-sm text-slate-200">
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                                    <span>250M tokens absorbed / month</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                                    <span>Unlimited real-time connectors</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                                    <span>Sub-15ms global graph query SLA</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                                    <span>Custom ontology & entity schemas</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="check" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                                    <span>90-day immutable audit lineage</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <button onclick="selectPlan('Hyper-Scale')" class="mt-8 w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 hover:from-cyan-300 hover:to-violet-400 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/25 transition-all active:scale-95">
+                            Deploy Hyper-Scale Cluster
+                        </button>
+                    </div>
+
+                    <!-- Tier 3: Sovereign VPC -->
+                    <div class="rounded-3xl bg-slate-900/60 border border-slate-800 p-7 sm:p-8 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-bold text-white">Sovereign VPC</h3>
+                                <span class="px-2.5 py-1 rounded-full bg-violet-500/10 text-xs font-mono text-violet-300 border border-violet-500/30">ENTERPRISE</span>
+                            </div>
+                            <div class="mt-4 flex items-baseline gap-1">
+                                <span class="text-4xl font-extrabold text-white">Custom</span>
+                            </div>
+                            <p class="text-sm text-slate-400 mt-3">Air-gapped single-tenant deployment with zero external data egress.</p>
+
+                            <ul class="mt-6 space-y-3 text-sm text-slate-300">
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="check" class="w-4 h-4 text-violet-400 shrink-0"></i>
+                                    <span>Unlimited ingestion throughput</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="check" class="w-4 h-4 text-violet-400 shrink-0"></i>
+                                    <span>BYOC (AWS, GCP, Azure, Bare Metal)</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="check" class="w-4 h-4 text-violet-400 shrink-0"></i>
+                                    <span>SOC2 Type II, HIPAA & ISO-27001</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="check" class="w-4 h-4 text-violet-400 shrink-0"></i>
+                                    <span>Dedicated Forward-Deployed Engineer</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <button onclick="selectPlan('Sovereign VPC')" class="mt-8 w-full py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition-all active:scale-95">
+                            Request Architecture Briefing
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- CLEAN CYBER-MINIMALIST FOOTER -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-12 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-cyan-400 to-violet-600 flex items-center justify-center text-slate-950 font-black text-xs">
+                        AX
+                    </div>
+                    <span class="text-base font-extrabold tracking-wider text-white">
+                        ABSORP<span class="text-cyan-400">X</span>
+                    </span>
+                    <span class="text-xs font-mono text-slate-500 ml-2 hidden sm:inline">// Absorb. Synthesize. Execute.</span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400">
+                    <a href="#features" class="hover:text-cyan-400 transition-colors">Architecture</a>
+                    <a href="#demo" class="hover:text-cyan-400 transition-colors">Sandbox</a>
+                    <a href="#integrations" class="hover:text-cyan-400 transition-colors">Connectors</a>
+                    <a href="#pricing" class="hover:text-cyan-400 transition-colors">Pricing</a>
+                    <span class="text-slate-700">|</span>
+                    <span class="font-mono text-emerald-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        ALL SYSTEMS NOMINAL
+                    </span>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>&copy; 2026 ABSORPX Technologies Inc. All rights reserved.</p>
+                <p class="font-mono">ENGINE HASH: 0x9F4A...E21C</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- APPLICATION LOGIC & INTERACTIVE CANVAS SIMULATION -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // ---------------------------------------------------------
+        // 1. CUSTOM TOAST MESSAGE SYSTEM (Replaces alert/confirm)
+        // ---------------------------------------------------------
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const accentClasses = type === 'success' 
+                ? 'border-cyan-500/50 bg-slate-900/95 text-cyan-200' 
+                : 'border-violet-500/50 bg-slate-900/95 text-slate-200';
+            const iconName = type === 'success' ? 'check-circle-2' : 'sparkles';
+            const iconColor = type === 'success' ? 'text-cyan-400' : 'text-violet-400';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border ${accentClasses} shadow-2xl backdrop-blur-md text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 max-w-sm`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-4 h-4 ${iconColor} shrink-0"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons({ root: toast });
+
+            // Animate in
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // Remove after 3.5 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ---------------------------------------------------------
+        // 2. RESPONSIVE MOBILE NAVIGATION
+        // ---------------------------------------------------------
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        mobileNavLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // ---------------------------------------------------------
+        // 3. INTERACTIVE HTML5 CANVAS DATA-ABSORPTION SIMULATION
+        // ---------------------------------------------------------
+        const canvas = document.getElementById('absorption-canvas');
+        const ctx = canvas.getContext('2d');
+        const canvasContainer = document.getElementById('hero-canvas-container');
+        const particleCountLabel = document.getElementById('canvas-particle-count');
+        const pulseSingularityBtn = document.getElementById('pulse-singularity-btn');
+
+        let width = 0;
+        let height = 0;
+        let particles = [];
+        let shockwaves = [];
+        let pointer = { x: null, y: null, active: false };
+        let corePulse = 0;
+
+        // Resize canvas responsively based on container dimensions
+        function resizeCanvas() {
+            const rect = canvasContainer.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            width = rect.width;
+            height = rect.height;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        class DataParticle {
+            constructor(burst = false, originX = null, originY = null) {
+                this.reset(burst, originX, originY);
+            }
+
+            reset(burst = false, originX = null, originY = null) {
+                const centerX = width / 2;
+                const centerY = height / 2;
+
+                if (burst && originX !== null && originY !== null) {
+                    this.x = originX + (Math.random() - 0.5) * 40;
+                    this.y = originY + (Math.random() - 0.5) * 40;
+                } else {
+                    // Spawn around perimeter
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = Math.max(width, height) * (0.45 + Math.random() * 0.25);
+                    this.x = centerX + Math.cos(angle) * radius;
+                    this.y = centerY + Math.sin(angle) * radius;
+                }
+
+                // Velocity tangential + inward spiral
+                const dx = centerX - this.x;
+                const dy = centerY - this.y;
+                const dist = Math.hypot(dx, dy) || 1;
+                const tangentX = -dy / dist;
+                const tangentY = dx / dist;
+
+                const orbitSpeed = 0.8 + Math.random() * 1.4;
+                this.vx = tangentX * orbitSpeed + (dx / dist) * 0.35;
+                this.vy = tangentY * orbitSpeed + (dy / dist) * 0.35;
+
+                this.size = 1.6 + Math.random() * 2.2;
+                this.isCyan = Math.random() > 0.38;
+                this.color = this.isCyan ? '#22d3ee' : '#8b5cf6';
+                this.alpha = 0.35 + Math.random() * 0.65;
+            }
+
+            update() {
+                const centerX = width / 2;
+                const centerY = height / 2;
+
+                const dx = centerX - this.x;
+                const dy = centerY - this.y;
+                const dist = Math.hypot(dx, dy) || 1;
+
+                // Gravitational pull toward ABSORPX core
+                const pull = Math.min(0.14, 18 / (dist + 25));
+                this.vx += (dx / dist) * pull;
+                this.vy += (dy / dist) * pull;
+
+                // Subtle orbital swirl
+                this.vx += (-dy / dist) * 0.025;
+                this.vy += (dx / dist) * 0.025;
+
+                // Interactive mouse/touch gravity lens
+                if (pointer.active && pointer.x !== null) {
+                    const pdx = pointer.x - this.x;
+                    const pdy = pointer.y - this.y;
+                    const pDist = Math.hypot(pdx, pdy);
+                    if (pDist < 130 && pDist > 1) {
+                        const force = (130 - pDist) / 130;
+                        this.vx += (pdx / pDist) * force * 0.45;
+                        this.vy += (pdy / pDist) * force * 0.45;
+                    }
+                }
+
+                // Velocity damping
+                this.vx *= 0.985;
+                this.vy *= 0.985;
+
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Absorbed into the central singularity
+                if (dist < 26) {
+                    corePulse = Math.min(1, corePulse + 0.12);
+                    this.reset(false);
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.alpha;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function initParticles(count = 68) {
+            particles = [];
+            for (let i = 0; i < count; i++) {
+                particles.push(new DataParticle(false));
+            }
+            particleCountLabel.textContent = `NODES: ${particles.length}`;
+        }
+
+        function triggerBurst(x, y, amount = 14) {
+            shockwaves.push({ x, y, radius: 6, alpha: 0.85 });
+            for (let i = 0; i < amount; i++) {
+                if (particles.length < 130) {
+                    particles.push(new DataParticle(true, x, y));
+                } else {
+                    const idx = Math.floor(Math.random() * particles.length);
+                    particles[idx].reset(true, x, y);
+                }
+            }
+            particleCountLabel.textContent = `NODES: ${particles.length}`;
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, width, height);
+
+            const centerX = width / 2;
+            const centerY = height / 2;
+
+            // Subtle concentric orbital rings
+            [55, 105, 160].forEach((r, idx) => {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, r, 0, Math.PI * 2);
+                ctx.strokeStyle = idx % 2 === 0 ? 'rgba(34, 211, 238, 0.08)' : 'rgba(139, 92, 246, 0.08)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            });
+
+            // Update & draw particles + synthesis filaments
+            for (let i = 0; i < particles.length; i++) {
+                const p1 = particles[i];
+                p1.update();
+                p1.draw();
+
+                // Connect nearby particles into synthesized mesh lines
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+                    if (d < 62) {
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - d / 62) * 0.22})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+                }
+
+                // Draw absorption beam when close to core
+                const distToCore = Math.hypot(centerX - p1.x, centerY - p1.y);
+                if (distToCore < 85) {
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(centerX, centerY);
+                    ctx.strokeStyle = p1.isCyan 
+                        ? `rgba(34, 211, 238, ${(1 - distToCore / 85) * 0.45})`
+                        : `rgba(139, 92, 246, ${(1 - distToCore / 85) * 0.45})`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+
+            // Draw click shockwaves
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+                const sw = shockwaves[i];
+                sw.radius += 3.2;
+                sw.alpha -= 0.025;
+                if (sw.alpha <= 0) {
+                    shockwaves.splice(i, 1);
+                    continue;
+                }
+                ctx.beginPath();
+                ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(34, 211, 238, ${sw.alpha})`;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+
+            // Central ABSORPX Singularity Core
+            corePulse *= 0.92;
+            const coreRadius = 22 + corePulse * 8;
+
+            const glow = ctx.createRadialGradient(centerX, centerY, 4, centerX, centerY, coreRadius * 2.6);
+            glow.addColorStop(0, 'rgba(34, 211, 238, 0.55)');
+            glow.addColorStop(0.5, 'rgba(139, 92, 246, 0.22)');
+            glow.addColorStop(1, 'rgba(4, 7, 17, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, coreRadius * 2.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, coreRadius, 0, Math.PI * 2);
+            ctx.fillStyle = '#040711';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#22d3ee';
+            ctx.stroke();
+
+            // Inner Core Label
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '600 9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('ABSORPX', centerX, centerY);
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        // Mouse & Touch Event Listeners for Canvas
+        function updatePointerPos(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            pointer.x = clientX - rect.left;
+            pointer.y = clientY - rect.top;
+            pointer.active = true;
+        }
+
+        canvas.addEventListener('mousemove', (e) => updatePointerPos(e.clientX, e.clientY));
+        canvas.addEventListener('mouseleave', () => { pointer.active = false; });
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            triggerBurst(e.clientX - rect.left, e.clientY - rect.top, 16);
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                const t = e.touches[0];
+                updatePointerPos(t.clientX, t.clientY);
+                const rect = canvas.getBoundingClientRect();
+                triggerBurst(t.clientX - rect.left, t.clientY - rect.top, 12);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                const t = e.touches[0];
+                updatePointerPos(t.clientX, t.clientY);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', () => { pointer.active = false; });
+
+        pulseSingularityBtn.addEventListener('click', () => {
+            triggerBurst(width * 0.2, height * 0.25, 14);
+            triggerBurst(width * 0.8, height * 0.75, 14);
+            showToast('Mass data stream injected into singularity core.', 'success');
+        });
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+        });
+
+        // ---------------------------------------------------------
+        // 4. LIVE INTERACTIVE SYNTHESIS SANDBOX LOGIC
+        // ---------------------------------------------------------
+        const rawInputEl = document.getElementById('raw-input');
+        const charCounterEl = document.getElementById('char-counter');
+        const statusBadgeEl = document.getElementById('synthesis-status');
+        const progressWrapEl = document.getElementById('synthesis-progress-wrap');
+        const progressBarEl = document.getElementById('synthesis-progress-bar');
+        const progressPercentEl = document.getElementById('synthesis-percent');
+        const progressStepEl = document.getElementById('synthesis-step-label');
+
+        const summaryEl = document.getElementById('synthesized-summary');
+        const nodesGridEl = document.getElementById('synthesized-nodes');
+        const actionEl = document.getElementById('synthesized-action');
+        const jsonOutputEl = document.getElementById('synthesized-json');
+        const metricCompressionEl = document.getElementById('metric-compression');
+        const metricConfidenceEl = document.getElementById('metric-confidence');
+
+        let latestPayloadObject = null;
+
+        const PRESETS = {
+            market: `Q4 Competitor Telemetry & Signal Feed:
+- NexusCloud announced a 38% price cut on GPU inference clusters effective Nov 15.
+- Enterprise churn in EMEA dropped to 1.8% following our zero-egress VPC release.
+- Key accounts (Vanguard Logistics, AeroSys) requested native Snowflake bi-directional sync before year-end.
+- Source URL: https://intel.absorpx.io/feeds/q4-enterprise-signals`,
+            incident: `[2026-12-08T13:14:02Z] WARN eu-west-3 ingestion-worker-09: Kafka consumer lag spiked to 42,800 msgs on topic 'raw-telemetry'.
+[2026-12-08T13:14:09Z] ERROR pg-vector-primary: Connection pool saturated (200/200 active). Latency p99 reached 640ms.
+[2026-12-08T13:14:21Z] INFO autoscaler: Provisioned 4 additional synthesis replicas; lag draining at 6,200 msgs/sec.`,
+            research: `Abstract: Dynamic Entropy Pruning in Hyper-Graph Memory Architectures.
+We demonstrate that replacing static top-k vector retrieval with causal entity pruning reduces context window bloat by 81.4% while improving multi-hop reasoning accuracy from 74.2% to 93.6% across 120k-token technical corpora.`
+        };
+
+        rawInputEl.addEventListener('input', () => {
+            charCounterEl.textContent = `${rawInputEl.value.length} chars`;
+        });
+
+        function loadPreset(key) {
+            rawInputEl.value = PRESETS[key] || '';
+            charCounterEl.textContent = `${rawInputEl.value.length} chars`;
+            runSynthesis();
+        }
+
+        function clearDemo() {
+            rawInputEl.value = '';
+            charCounterEl.textContent = '0 chars';
+            statusBadgeEl.textContent = 'IDLE';
+            statusBadgeEl.className = 'px-2 py-0.5 rounded-md bg-slate-800 text-[11px] font-mono text-slate-400';
+            summaryEl.textContent = 'Awaiting input stream. Paste text or select a preset to begin synthesis.';
+            nodesGridEl.innerHTML = '';
+            actionEl.textContent = 'Ready to emit webhook event upon synthesis.';
+            jsonOutputEl.textContent = '{}';
+            metricCompressionEl.textContent = 'COMPRESSION RATIO: --';
+            metricConfidenceEl.textContent = 'CONFIDENCE SCORE: --';
+            latestPayloadObject = null;
+        }
+
+        function switchOutputTab(tab) {
+            const visualView = document.getElementById('output-visual-view');
+            const jsonView = document.getElementById('output-json-view');
+            const tabVisual = document.getElementById('tab-visual');
+            const tabJson = document.getElementById('tab-json');
+
+            if (tab === 'visual') {
+                visualView.classList.remove('hidden');
+                jsonView.classList.add('hidden');
+                tabVisual.className = 'px-3 py-1 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 transition-colors';
+                tabJson.className = 'px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-colors';
+            } else {
+                visualView.classList.add('hidden');
+                jsonView.classList.remove('hidden');
+                tabJson.className = 'px-3 py-1 rounded-lg text-xs font-medium bg-violet-500/20 text-violet-300 transition-colors';
+                tabVisual.className = 'px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-colors';
+            }
+        }
+
+        // Intelligent client-side heuristic parser to synthesize any pasted text dynamically
+        function analyzeAndSynthesize(text) {
+            const clean = text.trim();
+            const words = clean.split(/\s+/);
+            const sentences = clean.split(/(?<=[.!?])\s+/).filter(Boolean);
+
+            // Extract URLs
+            const urls = clean.match(/https?:\/\/[^\s]+/g) || [];
+            // Extract numbers/percentages/metrics
+            const metrics = clean.match(/\b\d+(\.\d+)?(%|ms|s|M|k|x)?\b/g) || [];
+            // Extract capitalized entities (multi-word or acronyms)
+            const entityMatches = clean.match(/\b([A-Z][a-zA-Z0-9-]{2,}(?:\s+[A-Z][a-zA-Z0-9-]+)*)\b/g) || [];
+            const stopWords = new Set(['The', 'This', 'That', 'With', 'From', 'Source', 'Abstract', 'INFO', 'WARN', 'ERROR']);
+            const uniqueEntities = [...new Set(entityMatches.filter(e => !stopWords.has(e)))].slice(0, 4);
+
+            // Classify intent/domain
+            const lower = clean.toLowerCase();
+            let domain = 'GENERAL_CORPUS';
+            let triggerAction = 'POST /v1/webhooks/knowledge-graph-upsert (200 OK)';
+
+            if (lower.includes('error') || lower.includes('warn') || lower.includes('latency') || lower.includes('lag')) {
+                domain = 'TELEMETRY_INCIDENT';
+                triggerAction = 'PagerDuty Alert + Auto-Scale Replica Group (triggered in 9ms)';
+            } else if (lower.includes('price') || lower.includes('churn') || lower.includes('enterprise') || lower.includes('q4')) {
+                domain = 'MARKET_INTELLIGENCE';
+                triggerAction = 'Sync Deal Signals to Salesforce & Notify #enterprise-strategy';
+            } else if (lower.includes('abstract') || lower.includes('reasoning') || lower.includes('demonstrate') || lower.includes('vector')) {
+                domain = 'SCIENTIFIC_SYNTHESIS';
+                triggerAction = 'Index Citation Graph & Generate Executive Brief PDF';
+            }
+
+            // Build concise summary
+            const synthesizedSummary = sentences.length > 1
+                ? `${sentences[0]} ${sentences[1]}`
+                : clean.slice(0, 220) + (clean.length > 220 ? '...' : '');
+
+            // Construct Knowledge Nodes
+            const nodes = [];
+
+            nodes.push({
+                type: 'CLASSIFICATION',
+                label: domain,
+                detail: `${words.length} tokens distilled into ${Math.max(2, uniqueEntities.length)} primary nodes`,
+                accent: 'cyan'
+            });
+
+            if (uniqueEntities.length > 0) {
+                nodes.push({
+                    type: 'ENTITIES_RESOLVED',
+                    label: uniqueEntities.join(' • '),
+                    detail: 'Cross-referenced against canonical entity registry',
+                    accent: 'violet'
+                });
+            }
+
+            if (metrics.length > 0) {
+                nodes.push({
+                    type: 'QUANTITATIVE_SIGNALS',
+                    label: [...new Set(metrics)].slice(0, 5).join(', '),
+                    detail: 'Extracted deterministic numerical telemetry',
+                    accent: 'cyan'
+                });
+            }
+
+            if (urls.length > 0) {
+                nodes.push({
+                    type: 'SOURCE_PROVENANCE',
+                    label: urls[0],
+                    detail: 'Cryptographic SHA-256 lineage verified',
+                    accent: 'violet'
+                });
+            } else {
+                nodes.push({
+                    type: 'PROVENANCE_HASH',
+                    label: 'sha256:8f4e...c91b',
+                    detail: 'Direct stream ingestion • Zero external dependencies',
+                    accent: 'violet'
+                });
+            }
+
+            const compressionRatio = Math.min(89, Math.max(42, Math.round(100 - (180 / Math.max(220, clean.length)) * 100)));
+            const confidence = (97.4 + (Math.min(24, words.length) / 24) * 2.4).toFixed(2);
+
+            return {
+                engine: 'ABSORPX-v4.2',
+                timestamp: new Date().toISOString(),
+                classification: domain,
+                synthesis: synthesizedSummary,
+                nodes: nodes,
+                autonomous_trigger: triggerAction,
+                telemetry: {
+                    input_chars: clean.length,
+                    entropy_reduction: `${compressionRatio}%`,
+                    confidence_score: `${confidence}%`
+                }
+            };
+        }
+
+        function runSynthesis() {
+            const text = rawInputEl.value.trim();
+            if (!text) {
+                showToast('Please paste text or choose a preset first.', 'info');
+                rawInputEl.focus();
+                return;
+            }
+
+            // Trigger burst on hero canvas if visible
+            triggerBurst(width / 2, height / 2, 12);
+
+            // UI Loading State
+            statusBadgeEl.textContent = 'ABSORBING...';
+            statusBadgeEl.className = 'px-2 py-0.5 rounded-md bg-cyan-500/20 text-[11px] font-mono text-cyan-300 animate-pulse';
+            progressWrapEl.classList.remove('hidden');
+
+            const steps = [
+                { pct: 30, label: 'Tokenizing & stripping entropy...' },
+                { pct: 68, label: 'Resolving entities & causal edges...' },
+                { pct: 100, label: 'Compiling deterministic JSON nodes...' }
+            ];
+
+            let stepIdx = 0;
+            const interval = setInterval(() => {
+                if (stepIdx < steps.length) {
+                    progressBarEl.style.width = `${steps[stepIdx].pct}%`;
+                    progressPercentEl.textContent = `${steps[stepIdx].pct}%`;
+                    progressStepEl.textContent = steps[stepIdx].label;
+                    stepIdx++;
+                } else {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        progressWrapEl.classList.add('hidden');
+                        progressBarEl.style.width = '0%';
+
+                        const result = analyzeAndSynthesize(text);
+                        latestPayloadObject = result;
+
+                        // Render Visual Nodes
+                        statusBadgeEl.textContent = 'SYNTHESIZED';
+                        statusBadgeEl.className = 'px-2 py-0.5 rounded-md bg-emerald-500/20 text-[11px] font-mono text-emerald-300';
+                        summaryEl.textContent = result.synthesis;
+                        actionEl.textContent = result.autonomous_trigger;
+
+                        nodesGridEl.innerHTML = result.nodes.map(node => {
+                            const borderClass = node.accent === 'cyan' ? 'border-cyan-500/30' : 'border-violet-500/30';
+                            const tagColor = node.accent === 'cyan' ? 'text-cyan-400' : 'text-violet-400';
+                            return `
+                                <div class="p-3.5 rounded-xl bg-slate-900/90 border ${borderClass}">
+                                    <div class="text-[10px] font-mono uppercase tracking-wider ${tagColor}">${node.type}</div>
+                                    <div class="text-sm font-semibold text-white mt-1 truncate" title="${node.label}">${node.label}</div>
+                                    <div class="text-xs text-slate-400 mt-1">${node.detail}</div>
+                                </div>
+                            `;
+                        }).join('');
+
+                        // Render JSON Payload
+                        jsonOutputEl.textContent = JSON.stringify(result, null, 2);
+
+                        // Update Footer Telemetry
+                        metricCompressionEl.textContent = `ENTROPY REDUCTION: ${result.telemetry.entropy_reduction}`;
+                        metricConfidenceEl.textContent = `CONFIDENCE SCORE: ${result.telemetry.confidence_score}`;
+                    }, 160);
+                }
+            }, 140);
+        }
+
+        // Clipboard Copy using document.execCommand('copy') for reliable iFrame compatibility
+        function copySynthesizedOutput() {
+            if (!latestPayloadObject) {
+                showToast('Nothing synthesized yet to copy.', 'info');
+                return;
+            }
+            const formatted = JSON.stringify(latestPayloadObject, null, 2);
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = formatted;
+            tempTextArea.style.position = 'fixed';
+            tempTextArea.style.left = '-9999px';
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('Synthesized JSON payload copied to clipboard.', 'success');
+            } catch (err) {
+                showToast('Unable to copy payload automatically.', 'info');
+            } finally {
+                document.body.removeChild(tempTextArea);
+            }
+        }
+
+        // Pricing Tier Selection Handler
+        function selectPlan(planName) {
+            showToast(`Provisioning workflow initiated for ${planName} tier.`, 'success');
+        }
+
+        // ---------------------------------------------------------
+        // 5. BOOTSTRAP ON WINDOW LOAD
+        // ---------------------------------------------------------
+        window.onload = function () {
+            resizeCanvas();
+            initParticles(68);
+            animateCanvas();
+            // Load default preset into sandbox for immediate interactivity
+            loadPreset('market');
+        };
+    </script>
+</body>
+</html>
