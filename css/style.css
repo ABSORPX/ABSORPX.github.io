@@ -176,7 +176,7 @@ p {
 footer {
   background: #e0f2fe;        /* Soft light blue */
   border-top: 1px solid #bae6fd;
-  padding: 3rem 1.5rem;
+  padding: 1rem 1.5rem;
   margin-top: 2rem;
   text-align: center;
 }
@@ -190,6 +190,7 @@ footer {
 
 /* Uppercase label displayed above the partner/lab logos */
 .footer-title {
+  font-weight: bold;
   font-size: 0.9rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
