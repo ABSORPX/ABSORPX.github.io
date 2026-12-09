@@ -27,68 +27,72 @@ body {
    ========================================================================== */
 
 /* Sticky header with stacked rows */
-    header {
-      position: sticky;
+header {
+      position: sticky !important;
       top: 0;
       z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
       gap: 0.75rem;
       padding: 0.75rem 2rem;
       background-color: #ffffff;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    }
+}
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      width: 100%;
-    }
+.brand {
+   display: flex !important;
+   align-items: center;
+   gap: 0.75rem;
+   width: 100% !important;
+ }
 
-    /* Small ABSORPX logo */
-    .brand img {
-      height: 40px !important;
-      max-height: 40px !important;
-      width: auto !important;
-      max-width: 120px !important;
-      object-fit: contain;
-    }
+ /* Small ABSORPX logo */
+ .brand img {
+   height: 40px !important;
+   max-height: 40px !important;
+   width: auto !important;
+   max-width: 120px !important;
+   object-fit: contain;
+ }
 
-    .brand .logo {
-      font-weight: bold;
-      font-size: 0.95rem;
-      text-decoration: none;
-      color: inherit;
-      line-height: 1.3;
-    }
+ .brand .logo {
+   font-weight: bold;
+   font-size: 0.95rem;
+   text-decoration: none;
+   color: inherit;
+   line-height: 1.3;
+ }
 
-    /* Navigation menu on the next line */
-    header nav {
-      width: 100%;
-      border-top: 1px solid #eeeeee;
-      padding-top: 0.5rem;
-    }
+ /* Navigation menu on the next line */
+ header nav {
+   display: block !important;
+   width: 100% !important;
+   border-top: 1px solid #eeeeee;
+   padding-top: 0.5rem;
+ }
 
-    header nav ul {
-      list-style: none;
-      display: flex;
-      gap: 1.5rem;
-      margin: 0;
-      padding: 0;
-    }
+ header nav ul {
+   list-style: none;
+   display: flex !important;
+   flex-direction: row !important;
+   justify-content: center;
+   gap: 1.5rem;
+   margin: 0;
+   padding: 0;
+ }
 
-    header nav a {
-      text-decoration: none;
-      font-weight: 600;
-      color: #333333;
-      transition: color 0.2s ease;
-    }
+ header nav a {
+   text-decoration: none;
+   font-weight: 600;
+   color: #333333;
+   transition: color 0.2s ease;
+ }
 
-    header nav a:hover {
-      color: #0056b3;
-    }
+ header nav a:hover {
+   color: #0056b3;
+ }
+
 /* ========================================================================== 
    Page Sections & Typography
    ========================================================================== */
