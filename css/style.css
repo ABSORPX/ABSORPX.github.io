@@ -1,4 +1,4 @@
-/* ==========================================================================
+/* ========================================================================== 
    Global Reset & Base Styles
    ========================================================================== */
 
@@ -22,7 +22,7 @@ body {
   line-height: 1.6;
 }
 
-/* ==========================================================================
+/* ========================================================================== 
    Navigation Bar
    ========================================================================== */
 
@@ -39,6 +39,20 @@ header {
   z-index: 100;       /* Keeps header above all other page content when scrolling */
 }
 
+/* Align the small project image with the project title */
+.head-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.head-info img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 /* Brand / Project title styling in the header */
 .logo {
   color: #ffffff;
@@ -49,14 +63,14 @@ header {
 }
 
 /* Horizontal list layout for navigation menu items */
-nav ul {
+av ul {
   list-style: none;
   display: flex;
   gap: 1.5rem;
 }
 
 /* Navigation link color and smooth hover color transition */
-nav a {
+av a {
   color: #d1d5db;
   text-decoration: none;
   font-weight: 500;
@@ -64,11 +78,11 @@ nav a {
 }
 
 /* Brightens navigation link to pure white on mouse hover */
-nav a:hover {
+av a:hover {
   color: #ffffff;
 }
 
-/* ==========================================================================
+/* ========================================================================== 
    Page Sections & Typography
    ========================================================================== */
 
@@ -107,7 +121,7 @@ p {
   margin-bottom: 1rem;
 }
 
-/* ==========================================================================
+/* ========================================================================== 
    Cards & Grid Layout (Team & News)
    ========================================================================== */
 
@@ -141,7 +155,7 @@ p {
   margin-bottom: 0.5rem;
 }
 
-/* ==========================================================================
+/* ========================================================================== 
    Footer & Lab Logos
    ========================================================================== */
 
