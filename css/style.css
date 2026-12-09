@@ -34,6 +34,7 @@ header {
       display: flex !important;
       flex-direction: column !important;
       align-items: center !important;
+      justify-content: center;
       gap: 0.75rem;
       padding: 0.75rem 2rem;
       background-color: #ffffff;
@@ -85,7 +86,7 @@ header {
  header nav a {
    text-decoration: none;
    font-weight: 600;
-   color: #333333;
+   color: brown;
    transition: color 0.2s ease;
  }
 
