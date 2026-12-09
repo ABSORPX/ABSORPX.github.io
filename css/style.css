@@ -183,7 +183,6 @@ footer {
 
 /* Inner footer container widened to 1100px so all logos fit on one row */
 .footer-content {
-  display: flex;
   max-width: 1100px;
   margin: 0 auto;
 }
