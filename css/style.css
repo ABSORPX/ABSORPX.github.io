@@ -20,6 +20,7 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
   color: #1f2937;
   line-height: 1.6;
+  background-color: brown;
 }
 
 /* ========================================================================== 
@@ -46,7 +47,6 @@ body {
    justify-content: center !important; /* centered */
    gap: 0.75rem;
    width: 100% !important;
-   background: #e0f2fe;        /* Soft light blue */
  }
 
  /* Small ABSORPX logo */
@@ -76,7 +76,6 @@ body {
    width: 100% !important;
    border-top: 1px solid #eeeeee;
    padding-top: 0.5rem;
-   background-color: #03224C;      /* Marine blue */
  }
 
  header nav ul {
