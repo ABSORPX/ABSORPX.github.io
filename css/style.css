@@ -20,7 +20,7 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
   color: #1f2937;
   line-height: 1.6;
-  background-color: brown;
+  background: #5EC2EС;        /* SKY color */
 }
 
 /* ========================================================================== 
@@ -177,9 +177,9 @@ p {
    Footer & Lab Logos
    ========================================================================== */
 
-/* Full-width footer with a soft light-blue background and top border */
+/* Full-width footer and top border */
 footer {
-  background: #e0f2fe;        /* Soft light blue */
+  background: #274678;        /* "MARINE" */
   border-top: 1px solid #bae6fd;
   padding: 3rem 1.5rem;
   margin-top: 2rem;
