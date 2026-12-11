@@ -24,7 +24,7 @@ body {
    ========================================================================== */
 
 header {
-  position: sticky;
+  position: static; /* Header stays at the top of the page ; or position: sticky;*/
   top: 0;
   z-index: 1000;
   display: flex;
