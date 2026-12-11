@@ -33,7 +33,6 @@ header {
   text-align: center;
   gap: 0.75rem;
   padding: 0.75rem 2rem;
-  background-color: #e3f2fd; /* Light blue header background */
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
@@ -67,7 +66,7 @@ header nav {
   width: 100%;
   border-top: 1px solid #bbdefb;
   padding: 0.5rem;
-  background-color: #274678; /* Fixed 6-digit MARINE hex */
+  /* background-color: #274678;  Fixed 6-digit MARINE hex */
 }
 
 header nav ul {
@@ -84,7 +83,7 @@ header nav ul {
 header nav a {
   text-decoration: none;
   font-weight: 600;
-  color: #ffffff; /* White text so it's readable against #274678 marine blue */
+  color: #FFE4C4; /* Bisque */
   transition: color 0.2s ease;
 }
 
